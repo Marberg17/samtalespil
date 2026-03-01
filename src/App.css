@@ -57,38 +57,39 @@ body {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
 }
 
-/* Pile (med uret) */
-.arrow {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  border-right: 3px solid rgba(0, 0, 0, 0.25);
-  border-top: 3px solid rgba(0, 0, 0, 0.25);
-  border-radius: 2px;
+.flow {
+   position: absolute;
+   inset: 6%;
+   width: 88%;
+   height: 88%;
+   pointer-events: none;
+   z-index: 2;
+ }
+
+.flowCircle {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.12);
+  stroke-width: 1;
 }
 
-.arrow-top-right {
-  left: 72%;
-  top: 18%;
-  transform: rotate(45deg);
+.flowArc {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.40);
+  stroke-width: 1;
+  stroke-linecap: round;
 }
 
-.arrow-right-bottom {
-  left: 82%;
-  top: 62%;
-  transform: rotate(135deg);
+/* Selve pile-segmenterne (tydeligere end ringen) */
+.flowArrow {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.40);
+  stroke-width: 1;
+  stroke-linecap: round;
 }
 
-.arrow-bottom-left {
-  left: 24%;
-  top: 78%;
-  transform: rotate(225deg);
-}
-
-.arrow-left-top {
-  left: 14%;
-  top: 32%;
-  transform: rotate(315deg);
+/* farve på pilhoveder */
+.flow marker path {
+  fill: #5f8f6f;
 }
 
 /* Kort */
@@ -105,6 +106,7 @@ body {
   justify-content: space-between;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
   transition: transform 120ms ease;
+  z-index: 2
 }
 
 .card:hover {

@@ -39,10 +39,21 @@ const CASES = [
         ],
     },
 ];
+const END_SCREEN = {
+    title: "Spillet er slut!",
+    note: "Det her var min inspiration til projektet.\n\n(Skriv din egen tekst her)",
+};
+const CARD_BACKGROUND = [
+    "#eef3f7", // Kort 1
+    "#eef7f2", // Kort 2
+    "#f7f1ea", // Kort 3
+    "#f3eef7", // Kort 4
+];
 
 export default function App() {
     const [caseIndex, setCaseIndex] = useState(0);
     const [selectedCardIndex, setSelectedCardIndex] = useState(null);
+    const [isGameOver, setIsGameOver] = useState(false);
 
     const currentCase = CASES[caseIndex];
     const selectedCard =
@@ -50,14 +61,37 @@ export default function App() {
 
     function goNextCase() {
         setSelectedCardIndex(null);
-        setCaseIndex((prev) => (prev + 1) % CASES.length);
+
+        setCaseIndex((prev) => {
+            const next = prev + 1;
+
+            // Hvis vi går videre fra sidste case -> slutskærm
+            if (next >= CASES.length) {
+                setIsGameOver(true);
+                return prev; // caseIndex er ligegyldig når isGameOver=true
+            }
+
+            return next;
+        });
     }
     function goNextCard() {
         setSelectedCardIndex((prev) => (prev === null ? 0 : Math.min(prev + 1, 3)));
     }
+    function restartGame() {
+        setIsGameOver(false);
+        setCaseIndex(0);
+        setSelectedCardIndex(null);
+    }
 
     return (
-        <div className="app">
+        <div
+            className="app"
+            style={
+                selectedCardIndex !== null && !isGameOver
+                    ? { backgroundColor: CARD_BACKGROUND[selectedCardIndex] }
+                    : undefined
+            }
+        >
             <header className="topbar">
                 <div className="kicker">Samtalespil</div>
                 <h1 className="title">{currentCase.title}</h1>
@@ -66,15 +100,72 @@ export default function App() {
                 </div>
             </header>
 
-            {!selectedCard && (
+            {isGameOver && (
+                <main className="read">
+                    <div className="readCard">
+                        <div className="readTitle">{END_SCREEN.title}</div>
+                        <div className="readText">{END_SCREEN.note}</div>
+
+                        <div className="actions">
+                            <button className="btn" type="button" onClick={restartGame}>
+                                Prøv igen
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            )}
+            {!isGameOver && !selectedCard && (
                 <main className="board">
                     <div className="ring">
                         {/* Cirkel + pile (med uret) */}
-                        <div className="circle" aria-hidden="true"></div>
-                        <div className="arrow arrow-top-right" aria-hidden="true"></div>
-                        <div className="arrow arrow-right-bottom" aria-hidden="true"></div>
-                        <div className="arrow arrow-bottom-left" aria-hidden="true"></div>
-                        <div className="arrow arrow-left-top" aria-hidden="true"></div>
+                        <svg className="flow" viewBox="0 0 100 100" aria-hidden="true">
+                            <defs>
+                                <marker
+                                    id="arrowHead"
+                                    markerWidth="6"
+                                    markerHeight="6"
+                                    refX="5"
+                                    refY="3"
+                                    orient="auto"
+                                >
+                                    <path d="M0,0 L6,3 L0,6 Z" />
+                                </marker>
+                            </defs>
+
+                            {/* Baggrunds-ring */}
+                            <circle className="flowCircle" cx="50" cy="50" r="38" />
+
+                            {/* 4 buer mellem kortene (stopper før hvert kort) */}
+                            <path className="flowArc" d="M50 12 A38 38 0 0 1 88 50" />
+                            <path className="flowArc" d="M88 50 A38 38 0 0 1 50 88" />
+                            <path className="flowArc" d="M50 88 A38 38 0 0 1 12 50" />
+                            <path className="flowArc" d="M12 50 A38 38 0 0 1 50 12" />
+
+                            {/* Pilene placeret midt mellem kortene (med uret) */}
+                            <path
+                                className="flowArrow"
+                                markerEnd="url(#arrowHead)"
+                                d="M66 20 A38 38 0 0 1 80 34"
+                            />
+
+                            <path
+                                className="flowArrow"
+                                markerEnd="url(#arrowHead)"
+                                d="M80 66 A38 38 0 0 1 66 80"
+                            />
+
+                            <path
+                                className="flowArrow"
+                                markerEnd="url(#arrowHead)"
+                                d="M34 80 A38 38 0 0 1 20 66"
+                            />
+
+                            <path
+                                className="flowArrow"
+                                markerEnd="url(#arrowHead)"
+                                d="M20 34 A38 38 0 0 1 34 20"
+                            />
+                        </svg>
 
                         {/* Kort: fast placering (må ikke ændre position) */}
                         <button
@@ -115,8 +206,7 @@ export default function App() {
                     </div>
                 </main>
             )}
-
-            {selectedCard && (
+            {!isGameOver && selectedCard && (
                 <main className="read">
                     <div className="readCard">
                         <div className="readTitle">{selectedCard.title}</div>
